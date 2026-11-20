@@ -5,21 +5,22 @@
    ================================================================== */
 :root {
   /* Fonts */
-  --font-body: "AR PL UKai CN", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --font-heading: "Manrope", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-heading: Arial, Helvetica, sans-serif;
+  --font-name: "Archivo Black", "Arial Black", Arial, sans-serif;
 
   /* Colors (light) */
   --bg: #ffffff;
-  --sidebar-bg: #f6f7f8;
   --ink: #1c1e22;
   --muted: #6a6f78;
   --line: #e2e4e8;
   --accent: #2b4fb3;
+  --name-blue: #2f6db5;     /* deeper shade of the sky blue in the headshot */
+  --glow: rgba(47, 109, 181, 0.35);
 
   /* Layout */
-  --sidebar-w: 300px;
   --content-w: 700px;
-  --headshot-size: 120px;
+  --headshot-size: 144px;
   --headshot-radius: 50%;   /* 50% = circle, 8px = rounded square, 0 = square */
 
   /* Motion */
@@ -29,24 +30,14 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #121316;
-    --sidebar-bg: #17181c;
     --ink: #e8e9ec;
     --muted: #9296a0;
     --line: #2a2c32;
     --accent: #8aa4ff;
+    --name-blue: #b3ccec;   /* the sky blue straight from the headshot */
+    --glow: rgba(255, 255, 255, 0.45);
   }
 }
-
-/* To make "AR PL UKai CN" show for every visitor (not just people who have it
-   installed), download the font file, put it in an /assets/fonts folder,
-   check its license, then uncomment this block:
-
-@font-face {
-  font-family: "AR PL UKai CN";
-  src: url("assets/fonts/ukai.ttc") format("truetype");
-  font-display: swap;
-}
-*/
 
 /* ==================================================================
    BASE
@@ -91,19 +82,20 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 }
 
 /* ==================================================================
-   SIDEBAR
+   LAYOUT: one centered column
    ================================================================== */
-.sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--sidebar-w);
-  padding: 56px 36px 36px;
-  background: var(--sidebar-bg);
-  border-right: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
+.main {
+  max-width: var(--content-w);
+  margin: 0 auto;
+  padding: 0 24px;
 }
+
+.main > section { padding: 72px 0 0; }
+
+/* ==================================================================
+   INTRO
+   ================================================================== */
+.intro { padding-top: 80px; }
 
 .headshot {
   display: block;
@@ -111,79 +103,73 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
   height: var(--headshot-size);
   object-fit: cover;
   border-radius: var(--headshot-radius);
-  margin-bottom: 24px;
+  border: 4px solid #fff;
+  box-shadow: 0 0 22px 4px var(--glow);
+  margin: 4px 0 28px;
+  animation: glow 4s ease-in-out infinite;
+}
+
+/* Slow, gentle pulse of the glow around the photo */
+@keyframes glow {
+  50% { box-shadow: 0 0 30px 8px var(--glow); }
 }
 
 .name {
-  font-size: 1.6rem;
-  margin-bottom: 10px;
+  font-family: var(--font-name);
+  font-weight: 400;           /* Archivo Black is already heavy */
+  font-size: clamp(1.8rem, 4.5vw, 2.3rem);
+  letter-spacing: 0;
+  color: var(--name-blue);
+  margin-bottom: 8px;
+}
+
+/* The rotating greeting flips like a card each time it changes */
+.greeting {
+  display: inline-block;
+  transform-origin: 50% 60%;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+/* Archivo Black has no Korean/Japanese letters, so use a heavy system font for those */
+.greeting:lang(ko),
+.greeting:lang(ja) {
+  font-family: "Noto Sans CJK KR", "Noto Sans CJK JP", "Apple SD Gothic Neo", "Hiragino Sans", "Malgun Gothic", "Yu Gothic", sans-serif;
+  font-weight: 900;
+}
+.greeting.flip-out {
+  transform: rotateX(90deg);
+  opacity: 0;
 }
 
 .tagline {
   color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.65;
-  margin: 0;
+  margin-bottom: 40px;
 }
-
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 44px;
-}
-
-.nav a {
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: 0.95rem;
-  color: var(--muted);
-  text-decoration: none;
-  padding: 4px 0 4px 14px;
-  border-left: 2px solid transparent;
-  transition: color 0.2s, border-color 0.2s;
-}
-.nav a:hover { color: var(--ink); }
-.nav a.active {
-  color: var(--ink);
-  border-left-color: var(--accent);
-}
-
-.social {
-  margin-top: auto;
-  padding-top: 40px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  font-size: 0.85rem;
-}
-.social a { color: var(--muted); }
-.social a:hover { color: var(--accent); }
-
-/* ==================================================================
-   MAIN CONTENT
-   ================================================================== */
-.main {
-  margin-left: var(--sidebar-w);
-  padding: 0 64px;
-}
-
-.main > section {
-  max-width: var(--content-w);
-  padding: 96px 0 40px;
-}
-.main > section:first-child { padding-top: 120px; }
 
 .hero {
-  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
-  letter-spacing: -0.02em;
-  margin-bottom: 32px;
-  max-width: 24em;
+  font-style: italic;
+  font-size: clamp(1.4rem, 3vw, 1.8rem);
+  margin-bottom: 24px;
 }
+
+.nav,
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.nav { margin: 32px 0 16px; }
+.social { gap: 18px; margin: 0; }
+.social a {
+  display: inline-flex;
+  color: var(--muted);
+  transition: color 0.2s, transform 0.2s;
+}
+.social a:hover { color: var(--accent); transform: translateY(-2px); }
+.social svg { display: block; }
 
 .section-title {
   font-size: 1.5rem;
-  margin-bottom: 36px;
+  margin-bottom: 28px;
 }
 
 /* Projects */
@@ -251,69 +237,10 @@ dl { margin: 0; }
 }
 
 .footer {
-  max-width: var(--content-w);
   padding: 72px 0 48px;
   color: var(--muted);
   font-size: 0.8rem;
 }
-
-/* ==================================================================
-   BANNER
-   ================================================================== */
-.banner {
-  position: relative;
-  height: 280px;
-  margin: 0 -64px;            /* stretches past the main padding to the edges */
-  background: var(--line);    /* shows if the image is missing */
-  overflow: hidden;
-}
-
-.banner > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;          /* crops instead of stretching */
-  object-position: center;    /* try "center top" or "center 30%" to shift the crop */
-}
-
-/* Dark gradient at the bottom so the tagline stays readable on any photo */
-.banner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 60%);
-  pointer-events: none;
-}
-
-.banner-content {
-  position: absolute;
-  left: 64px;
-  bottom: 32px;
-  z-index: 1;                 /* keeps it above the gradient */
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  color: #fff;                /* the icon uses currentColor, so this colors it too */
-}
-
-.banner-icon {
-  flex: none;                 /* stops the icon from shrinking */
-  width: 30px;
-  height: 30px;
-}
-
-.banner-tagline {
-  margin: 0;
-  max-width: 28em;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-/* The first section after the banner doesn't need as much top space */
-.banner + section { padding-top: 64px; }
 
 /* ==================================================================
    FADE-IN (titles)
@@ -326,53 +253,26 @@ dl { margin: 0; }
 }
 .js .fade.visible { opacity: 1; }
 
-/* The opening headline gets a slightly slower fade */
-.js .hero.fade { transition-duration: 1.4s; }
+/* The intro fades in one piece after another when the page loads */
+.js .intro .fade { transition-duration: 1.2s; }
+.js .intro .name    { transition-delay: 0.1s; }
+.js .intro .tagline { transition-delay: 0.2s; }
+.js .intro .hero    { transition-delay: 0.35s; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .fade { opacity: 1; transition: none; }
+  .headshot { animation: none; }
+  .greeting { transition: none; }
 }
 
 /* ==================================================================
-   MOBILE: sidebar becomes a header at the top
+   MOBILE
    ================================================================== */
-@media (max-width: 860px) {
-
-    .banner { height: 200px; margin: 0 -24px; }
-  .banner-content { left: 24px; bottom: 20px; gap: 12px; }
-  .banner-icon { width: 20px; height: 20px; }
-  .sidebar {
-    position: static;
-    width: 100%;
-    padding: 36px 24px 24px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .profile {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 20px;
-    align-items: center;
-  }
-  .headshot { --headshot-size: 88px; grid-row: span 2; margin: 0; }
-  .name { font-size: 1.35rem; margin-bottom: 4px; align-self: end; }
-  .tagline { align-self: start; }
-
-  .nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    margin-top: 24px;
-  }
-  .nav a { padding: 4px 0; border-left: 0; border-bottom: 2px solid transparent; }
-  .nav a.active { border-bottom-color: var(--accent); }
-
-  .social { padding-top: 20px; margin-top: 0; }
-
-  .main { margin-left: 0; padding: 0 24px; }
-  .main > section { padding-top: 64px; }
-  .main > section:first-child { padding-top: 56px; }
+@media (max-width: 640px) {
+  .intro { padding-top: 48px; }
+  .headshot { --headshot-size: 112px; }
+  .main > section { padding-top: 56px; }
 
   .project dl,
   .skills,

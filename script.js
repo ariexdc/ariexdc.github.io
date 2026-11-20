@@ -18,26 +18,32 @@ if ("IntersectionObserver" in window) {
   fadeEls.forEach((el) => el.classList.add("visible"));
 }
 
-// Highlight the sidebar link for the section currently in view.
-const navLinks = document.querySelectorAll(".nav a");
-const sections = [...navLinks]
-  .map((link) => document.querySelector(link.getAttribute("href")))
-  .filter(Boolean);
+// Rotate the greeting in the name every five seconds.
+// EDIT: add or remove greetings here. "lang" helps browsers pick the right font.
+const greetings = [
+  { text: "Hi", lang: "en" },
+  { text: "Kumusta", lang: "tl" },
+  { text: "안녕하세요", lang: "ko" },
+  { text: "こんにちは", lang: "ja" },
+];
+const greetingEl = document.querySelector(".greeting");
 
-if ("IntersectionObserver" in window && sections.length) {
-  const navObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          navLinks.forEach((link) =>
-            link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id)
-          );
-        }
-      });
-    },
-    { rootMargin: "-35% 0px -60% 0px" } // a section is "current" near the upper-middle of the screen
-  );
-  sections.forEach((section) => navObserver.observe(section));
+if (greetingEl) {
+  let current = 0;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  setInterval(() => {
+    current = (current + 1) % greetings.length;
+    const next = greetings[current];
+    const swap = () => {
+      greetingEl.textContent = next.text;
+      greetingEl.lang = next.lang;
+      greetingEl.classList.remove("flip-out");
+    };
+    if (reduceMotion) return swap();
+    greetingEl.classList.add("flip-out");     // flip away...
+    setTimeout(swap, 350);                    // ...then flip back in with the new word
+  }, 5000);
 }
 
 // Footer year
